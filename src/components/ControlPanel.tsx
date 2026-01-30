@@ -73,12 +73,12 @@ export const ControlPanel = ({
         <Input
           type="number"
           value={widthMM}
-          onChange={(e) => onWidthChange(Math.max(50, Math.min(500, Number(e.target.value))))}
-          min={50}
+          onChange={(e) => onWidthChange(Math.max(10, Math.min(500, Number(e.target.value))))}
+          min={10}
           max={500}
           className="mono"
         />
-        <p className="text-xs text-muted-foreground">Range: 50mm - 500mm</p>
+        <p className="text-xs text-muted-foreground">Range: 10mm - 500mm</p>
       </div>
 
       {/* Color picker */}
@@ -123,15 +123,60 @@ export const ControlPanel = ({
         />
       </div>
 
-      {/* Info */}
-      <div className="pt-4 border-t border-border space-y-2">
+      {/* Info - Live Legend */}
+      <div className="pt-4 border-t border-border space-y-3">
         <h3 className="text-sm font-medium text-foreground">Legend</h3>
         <div className="flex items-center gap-3 text-sm">
-          <div className="w-4 h-4 border-2 border-primary bg-transparent" />
+          <svg width="24" height="24" viewBox="0 0 24 24" className="overflow-visible">
+            <defs>
+              <pattern
+                id="legend-hatch"
+                patternUnits="userSpaceOnUse"
+                width={6}
+                height={6}
+                patternTransform="rotate(45)"
+              >
+                <line
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2={6}
+                  stroke={`hsl(var(--thm-${color}))`}
+                  strokeWidth={1.5}
+                />
+              </pattern>
+            </defs>
+            <rect
+              x="1"
+              y="1"
+              width="22"
+              height="22"
+              fill="none"
+              stroke={`hsl(var(--thm-${color}))`}
+              strokeWidth="2"
+            />
+            <rect
+              x="3"
+              y="3"
+              width="18"
+              height="18"
+              fill="url(#legend-hatch)"
+            />
+          </svg>
           <span className="text-muted-foreground">Colored cell (hatched)</span>
         </div>
         <div className="flex items-center gap-3 text-sm">
-          <div className="w-4 h-4 border-2 border-thm-gray bg-transparent" />
+          <svg width="24" height="24" viewBox="0 0 24 24">
+            <rect
+              x="1"
+              y="1"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="hsl(var(--thm-gray))"
+              strokeWidth="2"
+            />
+          </svg>
           <span className="text-muted-foreground">Gray cell (outline only)</span>
         </div>
       </div>
