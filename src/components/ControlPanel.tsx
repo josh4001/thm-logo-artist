@@ -1,7 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { Play, Pause, RotateCcw } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Play, Pause, RotateCcw, Download } from "lucide-react";
 import { ColorPicker, LogoColor } from "./ColorPicker";
+import { BinaryMatrixEditor } from "./BinaryMatrixEditor";
+import { downloadRapidCode } from "@/lib/rapidExport";
 
 interface ControlPanelProps {
   scale: number;
@@ -13,6 +16,10 @@ interface ControlPanelProps {
   onSpeedChange: (value: number) => void;
   color: LogoColor;
   onColorChange: (color: LogoColor) => void;
+  widthMM: number;
+  onWidthChange: (value: number) => void;
+  pattern: number[][];
+  onPatternChange: (pattern: number[][]) => void;
 }
 
 export const ControlPanel = ({
@@ -25,9 +32,17 @@ export const ControlPanel = ({
   onSpeedChange,
   color,
   onColorChange,
+  widthMM,
+  onWidthChange,
+  pattern,
+  onPatternChange,
 }: ControlPanelProps) => {
+  const handleExport = () => {
+    downloadRapidCode({ pattern, widthMM, color });
+  };
+
   return (
-    <div className="bg-card border border-border rounded-lg p-6 space-y-6">
+    <div className="bg-card border border-border rounded-lg p-6 space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto">
       <h2 className="text-lg font-semibold text-foreground mono">Robot Controls</h2>
 
       {/* Playback controls */}
@@ -46,13 +61,40 @@ export const ControlPanel = ({
         </Button>
       </div>
 
+      {/* Export RAPID Code */}
+      <Button onClick={handleExport} variant="secondary" className="w-full gap-2">
+        <Download className="w-4 h-4" />
+        Export RAPID Code
+      </Button>
+
+      {/* Logo Width in mm */}
+      <div className="space-y-2">
+        <label className="text-sm text-muted-foreground mono">Logo Width (mm)</label>
+        <Input
+          type="number"
+          value={widthMM}
+          onChange={(e) => onWidthChange(Math.max(50, Math.min(500, Number(e.target.value))))}
+          min={50}
+          max={500}
+          className="mono"
+        />
+        <p className="text-xs text-muted-foreground">Range: 50mm - 500mm</p>
+      </div>
+
       {/* Color picker */}
       <ColorPicker selectedColor={color} onColorChange={onColorChange} />
+
+      {/* Binary pattern editor */}
+      <BinaryMatrixEditor
+        pattern={pattern}
+        onPatternChange={onPatternChange}
+        color={color}
+      />
 
       {/* Scale control */}
       <div className="space-y-3">
         <div className="flex justify-between items-center">
-          <label className="text-sm text-muted-foreground mono">Logo Scale</label>
+          <label className="text-sm text-muted-foreground mono">Display Scale</label>
           <span className="text-sm font-medium text-primary mono">{scale.toFixed(1)}x</span>
         </div>
         <Slider

@@ -5,19 +5,30 @@ import { THMText } from "./THMText";
 import { ControlPanel } from "./ControlPanel";
 import { LogoColor } from "./ColorPicker";
 
+// Default THM binary pattern (5x8 grid)
+const DEFAULT_PATTERN = [
+  [1, 0, 1, 0, 1, 0, 1, 0],
+  [0, 1, 0, 1, 0, 1, 0, 1],
+  [1, 1, 0, 0, 1, 1, 0, 0],
+  [0, 0, 1, 1, 0, 0, 1, 1],
+  [1, 0, 0, 1, 1, 0, 0, 1],
+];
+
 export const LogoVisualizer = () => {
   const [scale, setScale] = useState(1);
   const [speed, setSpeed] = useState(1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [color, setColor] = useState<LogoColor>("green");
+  const [widthMM, setWidthMM] = useState(200);
+  const [pattern, setPattern] = useState<number[][]>(DEFAULT_PATTERN);
 
   // Animation phases: 0-0.6 binary grid, 0.6-0.7 separator, 0.7-1.0 text
   const binaryProgress = Math.min(progress / 0.6, 1);
   const separatorProgress = Math.max(0, Math.min((progress - 0.6) / 0.1, 1));
   const textProgress = Math.max(0, Math.min((progress - 0.7) / 0.3, 1));
 
-  const gridHeight = 5 * (25 * scale + 3 * scale);
+  const gridHeight = pattern.length * (25 * scale + 3 * scale);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -58,7 +69,7 @@ export const LogoVisualizer = () => {
                 THM Logo <span className="text-primary">Visualizer</span>
               </h1>
               <p className="text-sm text-muted-foreground mt-1">
-                Robot Drawing Path Simulation
+                Robot Drawing Path Simulation • {widthMM}mm
               </p>
             </div>
             <div className="text-right">
@@ -72,7 +83,7 @@ export const LogoVisualizer = () => {
       </header>
 
       <main className="container mx-auto px-6 py-8">
-        <div className="grid lg:grid-cols-[1fr_300px] gap-8">
+        <div className="grid lg:grid-cols-[1fr_320px] gap-8">
           {/* Visualization area */}
           <div className="bg-card border border-border rounded-lg p-8 min-h-[500px] flex items-center justify-center relative overflow-hidden">
             {/* Scan line effect */}
@@ -89,6 +100,7 @@ export const LogoVisualizer = () => {
                 showAnimation={true}
                 animationProgress={binaryProgress}
                 color={color}
+                pattern={pattern}
               />
               <SeparatorLine
                 height={gridHeight}
@@ -106,7 +118,7 @@ export const LogoVisualizer = () => {
 
             {/* Coordinate indicator */}
             <div className="absolute bottom-4 left-4 text-xs text-muted-foreground mono">
-              Scale: {(scale * 100).toFixed(0)}mm
+              Width: {widthMM}mm | Scale: {(scale * 100).toFixed(0)}%
             </div>
           </div>
 
@@ -121,6 +133,10 @@ export const LogoVisualizer = () => {
             onSpeedChange={setSpeed}
             color={color}
             onColorChange={setColor}
+            widthMM={widthMM}
+            onWidthChange={setWidthMM}
+            pattern={pattern}
+            onPatternChange={setPattern}
           />
         </div>
 
@@ -139,9 +155,9 @@ export const LogoVisualizer = () => {
             </p>
           </div>
           <div className="bg-card border border-border rounded-lg p-6">
-            <h3 className="text-sm font-semibold text-primary mono mb-2">THM Text</h3>
+            <h3 className="text-sm font-semibold text-primary mono mb-2">RAPID Export</h3>
             <p className="text-sm text-muted-foreground">
-              Letter outlines drawn as continuous robot paths with stroke movements.
+              Export coordinates as ABB RobotStudio compatible .mod file with drawing procedures.
             </p>
           </div>
         </div>
