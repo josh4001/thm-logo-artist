@@ -18,12 +18,12 @@ export const BinaryCodeGrid = ({
 }: BinaryCodeGridProps) => {
   const cellSize = 25 * scale;
   const gap = 3 * scale;
-  const gridWidth = pattern[0].length * (cellSize + gap);
-  const gridHeight = pattern.length * (cellSize + gap);
 
   const colorValue = getColorHSL(color);
 
   const cells = useMemo(() => {
+    if (!pattern || pattern.length === 0) return [];
+    
     const result: { x: number; y: number; isColored: boolean; index: number }[] = [];
     let index = 0;
     pattern.forEach((row, rowIdx) => {
@@ -39,6 +39,13 @@ export const BinaryCodeGrid = ({
     return result;
   }, [cellSize, gap, pattern]);
 
+  // Safety check - render nothing if pattern is invalid
+  if (!pattern || pattern.length === 0 || !pattern[0]) {
+    return null;
+  }
+
+  const gridWidth = pattern[0].length * (cellSize + gap);
+  const gridHeight = pattern.length * (cellSize + gap);
   const totalCells = cells.length;
   const visibleCells = Math.floor(animationProgress * totalCells);
 
