@@ -38,6 +38,9 @@
 
     /* THM Brand Colors */
     --thm-green: 142 70% 45%;
+    --thm-red: 0 70% 50%;
+    --thm-blue: 210 70% 50%;
+    --thm-black: 0 0% 20%;
     --thm-gray: 220 10% 40%;
     --thm-dark: 220 20% 8%;
     --robot-path: 142 80% 55%;
