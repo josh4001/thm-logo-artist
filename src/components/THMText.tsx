@@ -1,14 +1,19 @@
+import { LogoColor, getColorHSL } from "./ColorPicker";
+
 interface THMTextProps {
   scale: number;
   showAnimation: boolean;
   animationProgress: number;
+  color: LogoColor;
 }
 
-export const THMText = ({ scale, showAnimation, animationProgress }: THMTextProps) => {
+export const THMText = ({ scale, showAnimation, animationProgress, color }: THMTextProps) => {
   const strokeWidth = 3 * scale;
   const letterWidth = 40 * scale;
   const letterHeight = 60 * scale;
   const letterGap = 15 * scale;
+
+  const colorValue = getColorHSL(color);
 
   // SVG paths for T, H, M letters (outline strokes)
   const letters = [
@@ -59,7 +64,7 @@ export const THMText = ({ scale, showAnimation, animationProgress }: THMTextProp
                 key={pathIdx}
                 d={path}
                 fill="none"
-                stroke="hsl(var(--primary))"
+                stroke={colorValue}
                 strokeWidth={strokeWidth}
                 strokeLinecap="round"
                 strokeLinejoin="round"

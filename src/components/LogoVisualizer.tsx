@@ -3,12 +3,14 @@ import { BinaryCodeGrid } from "./BinaryCodeGrid";
 import { SeparatorLine } from "./SeparatorLine";
 import { THMText } from "./THMText";
 import { ControlPanel } from "./ControlPanel";
+import { LogoColor } from "./ColorPicker";
 
 export const LogoVisualizer = () => {
   const [scale, setScale] = useState(1);
   const [speed, setSpeed] = useState(1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [color, setColor] = useState<LogoColor>("green");
 
   // Animation phases: 0-0.6 binary grid, 0.6-0.7 separator, 0.7-1.0 text
   const binaryProgress = Math.min(progress / 0.6, 1);
@@ -86,16 +88,19 @@ export const LogoVisualizer = () => {
                 scale={scale}
                 showAnimation={true}
                 animationProgress={binaryProgress}
+                color={color}
               />
               <SeparatorLine
                 height={gridHeight}
                 showAnimation={true}
                 animationProgress={separatorProgress}
+                color={color}
               />
               <THMText
                 scale={scale}
                 showAnimation={true}
                 animationProgress={textProgress}
+                color={color}
               />
             </div>
 
@@ -114,6 +119,8 @@ export const LogoVisualizer = () => {
             onReset={handleReset}
             speed={speed}
             onSpeedChange={setSpeed}
+            color={color}
+            onColorChange={setColor}
           />
         </div>
 
@@ -122,7 +129,7 @@ export const LogoVisualizer = () => {
           <div className="bg-card border border-border rounded-lg p-6">
             <h3 className="text-sm font-semibold text-primary mono mb-2">Binary Code</h3>
             <p className="text-sm text-muted-foreground">
-              5×8 grid representing binary data. Green cells are hatched, gray cells show outlines only.
+              5×8 grid representing binary data. Colored cells are hatched, gray cells show outlines only.
             </p>
           </div>
           <div className="bg-card border border-border rounded-lg p-6">

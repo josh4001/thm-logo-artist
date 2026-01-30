@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Play, Pause, RotateCcw } from "lucide-react";
+import { ColorPicker, LogoColor } from "./ColorPicker";
 
 interface ControlPanelProps {
   scale: number;
@@ -10,6 +11,8 @@ interface ControlPanelProps {
   onReset: () => void;
   speed: number;
   onSpeedChange: (value: number) => void;
+  color: LogoColor;
+  onColorChange: (color: LogoColor) => void;
 }
 
 export const ControlPanel = ({
@@ -20,6 +23,8 @@ export const ControlPanel = ({
   onReset,
   speed,
   onSpeedChange,
+  color,
+  onColorChange,
 }: ControlPanelProps) => {
   return (
     <div className="bg-card border border-border rounded-lg p-6 space-y-6">
@@ -40,6 +45,9 @@ export const ControlPanel = ({
           <RotateCcw className="w-5 h-5" />
         </Button>
       </div>
+
+      {/* Color picker */}
+      <ColorPicker selectedColor={color} onColorChange={onColorChange} />
 
       {/* Scale control */}
       <div className="space-y-3">
@@ -78,10 +86,10 @@ export const ControlPanel = ({
         <h3 className="text-sm font-medium text-foreground">Legend</h3>
         <div className="flex items-center gap-3 text-sm">
           <div className="w-4 h-4 border-2 border-primary bg-transparent" />
-          <span className="text-muted-foreground">Green cell (hatched)</span>
+          <span className="text-muted-foreground">Colored cell (hatched)</span>
         </div>
         <div className="flex items-center gap-3 text-sm">
-          <div className="w-4 h-4 border-2 border-[hsl(var(--thm-gray))] bg-transparent" />
+          <div className="w-4 h-4 border-2 border-thm-gray bg-transparent" />
           <span className="text-muted-foreground">Gray cell (outline only)</span>
         </div>
       </div>
