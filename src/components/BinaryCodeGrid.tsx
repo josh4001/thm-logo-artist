@@ -6,31 +6,27 @@ interface BinaryCodeGridProps {
   showAnimation: boolean;
   animationProgress: number;
   color: LogoColor;
+  pattern: number[][];
 }
 
-// THM binary pattern (5x8 grid representing binary code visual)
-const BINARY_PATTERN = [
-  [1, 0, 1, 0, 1, 0, 1, 0],
-  [0, 1, 0, 1, 0, 1, 0, 1],
-  [1, 1, 0, 0, 1, 1, 0, 0],
-  [0, 0, 1, 1, 0, 0, 1, 1],
-  [1, 0, 0, 1, 1, 0, 0, 1],
-];
-
-// 1 = colored (hatched), 0 = gray (outline only)
-
-export const BinaryCodeGrid = ({ scale, showAnimation, animationProgress, color }: BinaryCodeGridProps) => {
+export const BinaryCodeGrid = ({ 
+  scale, 
+  showAnimation, 
+  animationProgress, 
+  color,
+  pattern,
+}: BinaryCodeGridProps) => {
   const cellSize = 25 * scale;
   const gap = 3 * scale;
-  const gridWidth = BINARY_PATTERN[0].length * (cellSize + gap);
-  const gridHeight = BINARY_PATTERN.length * (cellSize + gap);
+  const gridWidth = pattern[0].length * (cellSize + gap);
+  const gridHeight = pattern.length * (cellSize + gap);
 
   const colorValue = getColorHSL(color);
 
   const cells = useMemo(() => {
     const result: { x: number; y: number; isColored: boolean; index: number }[] = [];
     let index = 0;
-    BINARY_PATTERN.forEach((row, rowIdx) => {
+    pattern.forEach((row, rowIdx) => {
       row.forEach((cell, colIdx) => {
         result.push({
           x: colIdx * (cellSize + gap),
@@ -41,7 +37,7 @@ export const BinaryCodeGrid = ({ scale, showAnimation, animationProgress, color 
       });
     });
     return result;
-  }, [cellSize, gap]);
+  }, [cellSize, gap, pattern]);
 
   const totalCells = cells.length;
   const visibleCells = Math.floor(animationProgress * totalCells);
