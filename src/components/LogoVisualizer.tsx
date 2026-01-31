@@ -116,13 +116,8 @@ export const LogoVisualizer = () => {
               />
             </div>
 
-            {/* Coordinate indicator */}
-            <div className="absolute bottom-4 left-4 text-xs text-muted-foreground mono">
-              Width: {widthMM}mm | Scale: {(scale * 100).toFixed(0)}%
-            </div>
-
-            {/* Real-time Robot Coordinate Display */}
-            <div className="absolute top-4 right-4 w-64">
+            {/* Robot Coordinate Display - Bottom Left (RobotStudio style) */}
+            <div className="absolute bottom-4 left-4">
               <RobotCoordinateDisplay
                 progress={progress}
                 widthMM={widthMM}

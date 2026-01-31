@@ -88,110 +88,60 @@ export const RobotCoordinateDisplay = ({
   }, [progress, widthMM, pattern]);
 
   return (
-    <div className="bg-card/95 border border-border rounded-lg p-4 backdrop-blur-sm">
-      {/* Header with RobotStudio-style title */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          <span className="text-xs font-semibold text-foreground mono uppercase tracking-wider">
-            Robot Position
-          </span>
-        </div>
-        <span className="text-xs text-muted-foreground mono">
-          IRB120_3_58
-        </span>
-      </div>
-
-      {/* 3D Axis Indicator - RobotStudio style */}
-      <div className="flex items-center gap-4 mb-4">
-        <svg width="50" height="50" viewBox="0 0 50 50" className="overflow-visible">
+    <div className="flex flex-col gap-2">
+      {/* 3D Axis Indicator - RobotStudio style (bottom-left corner style) */}
+      <div className="flex items-end gap-3">
+        <svg width="60" height="60" viewBox="0 0 60 60" className="overflow-visible">
           {/* Origin point */}
-          <circle cx="25" cy="35" r="3" fill="hsl(var(--muted-foreground))" />
+          <circle cx="20" cy="45" r="2" fill="hsl(var(--muted-foreground))" />
           
           {/* X axis (Red) - pointing right */}
-          <line x1="25" y1="35" x2="45" y2="35" stroke="#ef4444" strokeWidth="2" />
-          <polygon points="45,32 50,35 45,38" fill="#ef4444" />
-          <text x="48" y="30" fill="#ef4444" fontSize="10" fontWeight="bold">X</text>
+          <line x1="20" y1="45" x2="50" y2="45" stroke="#ef4444" strokeWidth="2.5" />
+          <polygon points="50,42 55,45 50,48" fill="#ef4444" />
+          <text x="52" y="38" fill="#ef4444" fontSize="11" fontWeight="bold">X</text>
           
-          {/* Y axis (Green) - pointing up-left (into screen perspective) */}
-          <line x1="25" y1="35" x2="10" y2="45" stroke="#22c55e" strokeWidth="2" />
-          <polygon points="7,43 10,48 13,43" fill="#22c55e" />
-          <text x="2" y="48" fill="#22c55e" fontSize="10" fontWeight="bold">Y</text>
+          {/* Y axis (Green) - pointing forward/into screen (diagonal down-left) */}
+          <line x1="20" y1="45" x2="8" y2="55" stroke="#22c55e" strokeWidth="2.5" />
+          <polygon points="5,53 8,58 11,53" fill="#22c55e" />
+          <text x="0" y="58" fill="#22c55e" fontSize="11" fontWeight="bold">Y</text>
           
           {/* Z axis (Blue) - pointing up */}
-          <line x1="25" y1="35" x2="25" y2="10" stroke="#3b82f6" strokeWidth="2" />
-          <polygon points="22,10 25,5 28,10" fill="#3b82f6" />
-          <text x="30" y="12" fill="#3b82f6" fontSize="10" fontWeight="bold">Z</text>
+          <line x1="20" y1="45" x2="20" y2="12" stroke="#3b82f6" strokeWidth="2.5" />
+          <polygon points="17,12 20,5 23,12" fill="#3b82f6" />
+          <text x="25" y="10" fill="#3b82f6" fontSize="11" fontWeight="bold">Z</text>
         </svg>
 
-        {/* Current Phase */}
-        <div className="flex-1">
-          <p className="text-xs text-muted-foreground">Current Phase</p>
-          <p className={`text-sm font-semibold mono ${
-            coordinates.phase === "Complete" ? "text-primary" : 
-            coordinates.phase === "Idle" || coordinates.phase === "Ready" ? "text-muted-foreground" : 
-            `text-thm-${color}`
-          }`}>
-            {coordinates.phase}
-          </p>
+        {/* Compact Coordinate Display */}
+        <div className="flex flex-col gap-1 text-xs mono">
+          <div className="flex items-center gap-2">
+            <span className="text-red-500 font-bold w-3">X</span>
+            <span className="text-foreground font-semibold w-12 text-right">{coordinates.x.toFixed(1)}</span>
+            <span className="text-muted-foreground text-[10px]">mm</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-green-500 font-bold w-3">Y</span>
+            <span className="text-foreground font-semibold w-12 text-right">{coordinates.y.toFixed(1)}</span>
+            <span className="text-muted-foreground text-[10px]">mm</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-blue-500 font-bold w-3">Z</span>
+            <span className="text-foreground font-semibold w-12 text-right">{coordinates.z.toFixed(1)}</span>
+            <span className="text-muted-foreground text-[10px]">mm</span>
+          </div>
         </div>
       </div>
 
-      {/* Coordinate Display - Industrial style */}
-      <div className="grid grid-cols-3 gap-2">
-        {/* X Coordinate */}
-        <div className="bg-background/80 border border-red-500/30 rounded p-2">
-          <div className="flex items-center gap-1 mb-1">
-            <div className="w-3 h-3 rounded-sm bg-red-500" />
-            <span className="text-xs text-muted-foreground mono">X</span>
-          </div>
-          <p className="text-lg font-bold mono text-red-500">
-            {coordinates.x.toFixed(1)}
-          </p>
-          <span className="text-[10px] text-muted-foreground">mm</span>
-        </div>
-
-        {/* Y Coordinate */}
-        <div className="bg-background/80 border border-green-500/30 rounded p-2">
-          <div className="flex items-center gap-1 mb-1">
-            <div className="w-3 h-3 rounded-sm bg-green-500" />
-            <span className="text-xs text-muted-foreground mono">Y</span>
-          </div>
-          <p className="text-lg font-bold mono text-green-500">
-            {coordinates.y.toFixed(1)}
-          </p>
-          <span className="text-[10px] text-muted-foreground">mm</span>
-        </div>
-
-        {/* Z Coordinate */}
-        <div className="bg-background/80 border border-blue-500/30 rounded p-2">
-          <div className="flex items-center gap-1 mb-1">
-            <div className="w-3 h-3 rounded-sm bg-blue-500" />
-            <span className="text-xs text-muted-foreground mono">Z</span>
-          </div>
-          <p className="text-lg font-bold mono text-blue-500">
-            {coordinates.z.toFixed(1)}
-          </p>
-          <span className="text-[10px] text-muted-foreground">mm</span>
-        </div>
-      </div>
-
-      {/* Tool Status */}
-      <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">Pen:</span>
-          <span className={`text-xs font-semibold mono ${
-            coordinates.z === 0 ? "text-primary" : "text-muted-foreground"
-          }`}>
-            {coordinates.z === 0 ? "DOWN" : "UP"}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">Progress:</span>
-          <span className="text-xs font-semibold mono text-foreground">
-            {Math.round(progress * 100)}%
-          </span>
-        </div>
+      {/* Status Bar */}
+      <div className="flex items-center gap-3 text-[10px] mono text-muted-foreground border-t border-border/50 pt-1">
+        <span className="text-foreground/80">IRB120_3_58</span>
+        <span>|</span>
+        <span className={coordinates.z === 0 ? "text-primary" : ""}>
+          Pen: {coordinates.z === 0 ? "DOWN" : "UP"}
+        </span>
+        <span>|</span>
+        <span>{coordinates.phase}</span>
+        <span>|</span>
+        <span>{Math.round(progress * 100)}%</span>
       </div>
     </div>
   );
