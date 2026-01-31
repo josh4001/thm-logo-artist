@@ -4,7 +4,7 @@ import { SeparatorLine } from "./SeparatorLine";
 import { THMText } from "./THMText";
 import { ControlPanel } from "./ControlPanel";
 import { LogoColor } from "./ColorPicker";
-
+import { RobotCoordinateDisplay } from "./RobotCoordinateDisplay";
 // Default THM binary pattern (5x8 grid)
 const DEFAULT_PATTERN = [
   [1, 0, 1, 0, 1, 0, 1, 0],
@@ -120,8 +120,18 @@ export const LogoVisualizer = () => {
             <div className="absolute bottom-4 left-4 text-xs text-muted-foreground mono">
               Width: {widthMM}mm | Scale: {(scale * 100).toFixed(0)}%
             </div>
-          </div>
 
+            {/* Real-time Robot Coordinate Display */}
+            <div className="absolute top-4 right-4 w-64">
+              <RobotCoordinateDisplay
+                progress={progress}
+                widthMM={widthMM}
+                pattern={pattern}
+                scale={scale}
+                color={color}
+              />
+            </div>
+          </div>
           {/* Control panel */}
           <ControlPanel
             scale={scale}
