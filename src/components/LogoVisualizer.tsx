@@ -5,6 +5,7 @@ import { THMText } from "./THMText";
 import { ControlPanel } from "./ControlPanel";
 import { LogoColor } from "./ColorPicker";
 import { RobotCoordinateDisplay } from "./RobotCoordinateDisplay";
+import { DrawingCursor } from "./DrawingCursor";
 // Default THM binary pattern (5x8 grid)
 const DEFAULT_PATTERN = [
   [1, 0, 1, 0, 1, 0, 1, 0],
@@ -94,7 +95,7 @@ export const LogoVisualizer = () => {
             )}
 
             {/* Logo components */}
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-6 relative">
               <BinaryCodeGrid
                 scale={scale}
                 showAnimation={true}
@@ -114,8 +115,17 @@ export const LogoVisualizer = () => {
                 animationProgress={textProgress}
                 color={color}
               />
+              
+              {/* Animated drawing cursor */}
+              {progress > 0 && progress < 1 && (
+                <DrawingCursor
+                  progress={progress}
+                  pattern={pattern}
+                  scale={scale}
+                  color={color}
+                />
+              )}
             </div>
-
             {/* Robot Coordinate Display - Bottom Left (RobotStudio style) */}
             <div className="absolute bottom-4 left-4">
               <RobotCoordinateDisplay
