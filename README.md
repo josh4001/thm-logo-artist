@@ -89,8 +89,133 @@ Select a department from the dropdown to load its binary pattern:
 ### Exporting RAPID Code
 
 1. Configure your desired settings (width, color, pattern)
-2. Click "Export RAPID Code"
-3. A `.mod` file will download with your robot program
+2. Click "Preview RAPID Code" to view the generated code
+3. Use "Copy Code" to copy to clipboard or "Download .mod" for the file
+4. The `.mod` file is compatible with ABB RobotStudio
+
+## Importing to ABB RobotStudio
+
+This section explains how to import and test the generated RAPID code in ABB RobotStudio.
+
+### Prerequisites
+
+- ABB RobotStudio 2021 or later (free 30-day trial available)
+- A robot controller (real or virtual) with IRC5 or OmniCore
+- Basic understanding of RAPID programming
+
+### Step-by-Step Import Guide
+
+#### Step 1: Create a New Station
+
+1. Open RobotStudio
+2. Go to **File → New → Solution with Station and Robot Controller**
+3. Select your robot model (e.g., IRB 1200, IRB 2600, IRB 4600)
+4. Choose **Virtual Controller** for simulation
+5. Click **Create**
+
+#### Step 2: Import the RAPID Module
+
+1. In the **Controller** tab, expand your controller in the left panel
+2. Navigate to **RAPID → T_ROB1 → Program Modules**
+3. Right-click on **Program Modules** and select **Load Module...**
+4. Browse to your downloaded `THM_Logo_XXXmm.mod` file
+5. Click **Open** to import
+
+#### Step 3: Configure Digital I/O Signals
+
+The program uses two digital output signals for pen control. Configure them:
+
+1. Go to **Controller → Configuration → I/O System**
+2. Add the following digital outputs:
+   - `doGripperClose` - Signal to lower pen
+   - `doGripperOpen` - Signal to raise pen
+3. Or modify the code to use your existing I/O configuration
+
+#### Step 4: Define Tool and Work Object
+
+The program includes default definitions, but you may need to adjust:
+
+```rapid
+! Tool definition (tPen) - adjust TCP to match your pen/marker tool
+PERS tooldata tPen := [TRUE, [[0,0,100], [1,0,0,0]], [0.5, [0,0,50], [1,0,0,0], 0,0,0]];
+
+! Work object (wLogo) - set to your drawing surface origin
+PERS wobjdata wLogo := [FALSE, TRUE, "", [[0,0,0], [1,0,0,0]], [[0,0,0], [1,0,0,0]]];
+```
+
+To modify in RobotStudio:
+1. Go to **Home → Other → Create Tool** for custom tool
+2. Go to **Home → Other → Create Work Object** for drawing surface
+3. Update the program variables accordingly
+
+#### Step 5: Verify the Program
+
+1. In the RAPID editor, click **Check Program** (Ctrl+Shift+K)
+2. Fix any errors (usually I/O signal names)
+3. Ensure all procedures are properly linked
+
+#### Step 6: Run Simulation
+
+1. Go to **Simulation → Simulation Setup**
+2. Set simulation speed to 25-50% for first run
+3. Click **Play** to start simulation
+4. Watch the robot trace the THM logo path
+
+### Testing Checklist
+
+| Check | Description |
+|-------|-------------|
+| ✅ No syntax errors | Program compiles without errors |
+| ✅ I/O configured | Digital outputs respond correctly |
+| ✅ Tool defined | TCP is at the pen tip |
+| ✅ Work object set | Origin is at drawing surface corner |
+| ✅ Path verified | Robot follows expected trajectory |
+| ✅ No collisions | Robot doesn't hit obstacles |
+| ✅ Reach verified | All points are within robot reach |
+
+### Common Issues and Solutions
+
+#### "Unknown identifier" errors
+- **Cause**: I/O signals not configured
+- **Solution**: Add `doGripperClose` and `doGripperOpen` in I/O configuration, or rename signals in code
+
+#### Robot can't reach all points
+- **Cause**: Logo too large or work object poorly positioned
+- **Solution**: Reduce `nLogoWidth` variable or reposition work object
+
+#### Pen doesn't lift/lower
+- **Cause**: Z-offset too small or I/O not connected
+- **Solution**: Increase Z movement in `PenUp`/`PenDown` procedures (default is 5mm)
+
+#### Path is mirrored/rotated
+- **Cause**: Work object orientation incorrect
+- **Solution**: Adjust work object rotation to match drawing surface
+
+### Adapting for Real Hardware
+
+Before running on a real robot:
+
+1. **Calibrate Tool**: Perform TCP calibration with your actual pen
+2. **Set Work Object**: Define work object at actual drawing surface
+3. **Test I/O**: Verify gripper/pen signals work correctly
+4. **Reduce Speed**: Start with `vDraw := [10, 10, 10, 10]` for safety
+5. **Run in Manual Mode**: Test at reduced speed before automatic execution
+
+### Program Structure Reference
+
+```
+THM_Logo_Drawing (MODULE)
+├── main()              → Entry point, calls all drawing procedures
+├── PenDown()           → Lower pen using gripper signal
+├── PenUp()             → Raise pen using gripper signal
+├── MoveTo(x, y)        → Move to position without drawing
+├── DrawTo(x, y)        → Draw line to position
+├── DrawRect(...)       → Draw rectangle outline
+├── DrawHatch(...)      → Draw diagonal fill pattern
+├── DrawBinaryGrid()    → Draw the 5×8 binary matrix
+├── DrawSeparator()     → Draw vertical separator line
+└── DrawTHMText()       → Draw "THM" letters
+```
 
 ## Project Structure
 
