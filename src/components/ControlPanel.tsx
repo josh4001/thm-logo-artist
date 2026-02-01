@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
-import { Play, Pause, RotateCcw, Download } from "lucide-react";
+import { Play, Pause, RotateCcw } from "lucide-react";
 import { ColorPicker, LogoColor } from "./ColorPicker";
 import { BinaryMatrixEditor } from "./BinaryMatrixEditor";
-import { downloadRapidCode } from "@/lib/rapidExport";
+import { RapidCodePreview } from "./RapidCodePreview";
 
 interface ControlPanelProps {
   scale: number;
@@ -37,9 +37,7 @@ export const ControlPanel = ({
   pattern,
   onPatternChange,
 }: ControlPanelProps) => {
-  const handleExport = () => {
-    downloadRapidCode({ pattern, widthMM, color });
-  };
+  // Export handling is now in RapidCodePreview component
 
   return (
     <div className="bg-card border border-border rounded-lg p-6 space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto">
@@ -61,11 +59,8 @@ export const ControlPanel = ({
         </Button>
       </div>
 
-      {/* Export RAPID Code */}
-      <Button onClick={handleExport} variant="secondary" className="w-full gap-2">
-        <Download className="w-4 h-4" />
-        Export RAPID Code
-      </Button>
+      {/* RAPID Code Preview */}
+      <RapidCodePreview pattern={pattern} widthMM={widthMM} color={color} />
 
       {/* Logo Width in mm */}
       <div className="space-y-2">
