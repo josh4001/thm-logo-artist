@@ -1,9 +1,36 @@
 import { LogoColor } from "@/components/ColorPicker";
 
+export interface RobotConfig {
+  toolOffsetX: number;
+  toolOffsetY: number;
+  toolOffsetZ: number;
+  wobjX: number;
+  wobjY: number;
+  wobjZ: number;
+  drawSpeed: number;
+  moveSpeed: number;
+  penUpZ: number;
+  penDownZ: number;
+}
+
+export const defaultRobotConfig: RobotConfig = {
+  toolOffsetX: 0,
+  toolOffsetY: 0,
+  toolOffsetZ: 100,
+  wobjX: 0,
+  wobjY: 0,
+  wobjZ: 0,
+  drawSpeed: 50,
+  moveSpeed: 200,
+  penUpZ: 5,
+  penDownZ: -5,
+};
+
 interface RapidExportConfig {
   pattern: number[][];
   widthMM: number;
   color: LogoColor;
+  robotConfig?: RobotConfig;
 }
 
 // Generate RAPID code for ABB RobotStudio
@@ -11,6 +38,7 @@ export const generateRapidCode = ({
   pattern,
   widthMM,
   color,
+  robotConfig = defaultRobotConfig,
 }: RapidExportConfig): string => {
   const rows = pattern.length;
   const cols = pattern[0].length;
@@ -25,6 +53,8 @@ export const generateRapidCode = ({
   const separatorX = binaryGridWidth + widthMM * 0.05;
   const textStartX = separatorX + widthMM * 0.05;
   const gridHeight = rows * (cellSize + gap);
+  
+  const { toolOffsetX, toolOffsetY, toolOffsetZ, wobjX, wobjY, wobjZ, drawSpeed, moveSpeed, penUpZ, penDownZ } = robotConfig;
 
   let code = `MODULE THM_Logo_Drawing
   
@@ -65,6 +95,14 @@ export const generateRapidCode = ({
   ! Cell Size: ${cellSize.toFixed(2)}mm
   ! Hatch Spacing: ${hatchSpacing.toFixed(2)}mm
   !
+  ! ROBOT CONFIGURATION:
+  ! --------------------
+  ! Tool Offset (TCP): X=${toolOffsetX}, Y=${toolOffsetY}, Z=${toolOffsetZ}mm
+  ! Work Object: X=${wobjX}, Y=${wobjY}, Z=${wobjZ}mm
+  ! Draw Speed: ${drawSpeed}mm/s
+  ! Move Speed: ${moveSpeed}mm/s
+  ! Pen Up Z: +${penUpZ}mm | Pen Down Z: ${penDownZ}mm
+  !
   !*****************************************************
   
   !----- SIZE CONTROL VARIABLE -----
@@ -74,14 +112,14 @@ export const generateRapidCode = ({
   !----- TOOL AND WORKOBJECT DEFINITIONS -----
   ! tPen: Tool data for the drawing pen/marker
   ! wLogo: Work object defining the drawing surface origin
-  PERS tooldata tPen := [TRUE, [[0,0,100], [1,0,0,0]], [0.5, [0,0,50], [1,0,0,0], 0,0,0]];
-  PERS wobjdata wLogo := [FALSE, TRUE, "", [[0,0,0], [1,0,0,0]], [[0,0,0], [1,0,0,0]]];
+  PERS tooldata tPen := [TRUE, [[${toolOffsetX},${toolOffsetY},${toolOffsetZ}], [1,0,0,0]], [0.5, [0,0,${toolOffsetZ / 2}], [1,0,0,0], 0,0,0]];
+  PERS wobjdata wLogo := [FALSE, TRUE, "", [[${wobjX},${wobjY},${wobjZ}], [1,0,0,0]], [[0,0,0], [1,0,0,0]]];
   
   !----- SPEED AND ZONE DEFINITIONS -----
   ! vDraw: Slow speed for accurate drawing
   ! vMove: Fast speed for repositioning (pen up)
-  CONST speeddata vDraw := [50, 50, 50, 50];
-  CONST speeddata vMove := [200, 200, 200, 200];
+  CONST speeddata vDraw := [${drawSpeed}, ${drawSpeed}, ${drawSpeed}, ${drawSpeed}];
+  CONST speeddata vMove := [${moveSpeed}, ${moveSpeed}, ${moveSpeed}, ${moveSpeed}];
   CONST zonedata zFine := [FALSE, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1];
   CONST zonedata zPath := [TRUE, 1, 1, 1, 1, 1, 1];
   
@@ -107,7 +145,7 @@ export const generateRapidCode = ({
     SetDO doGripperClose, 1;    ! Signal gripper to close/engage
     SetDO doGripperOpen, 0;     ! Ensure open signal is off
     WaitTime 0.1;               ! Wait for gripper actuation
-    MoveL Offs(CRobT(), 0, 0, -5), vMove, zFine, tPen\\WObj:=wLogo;
+    MoveL Offs(CRobT(), 0, 0, ${penDownZ}), vMove, zFine, tPen\\WObj:=wLogo;
   ENDPROC
   
   PROC PenUp()
@@ -117,7 +155,7 @@ export const generateRapidCode = ({
     ! 2. Set digital output to open gripper (disengage pen)
     ! 3. Wait for mechanism to complete
     !-------------------------------------------------
-    MoveL Offs(CRobT(), 0, 0, 5), vMove, zFine, tPen\\WObj:=wLogo;
+    MoveL Offs(CRobT(), 0, 0, ${penUpZ}), vMove, zFine, tPen\\WObj:=wLogo;
     SetDO doGripperOpen, 1;     ! Signal gripper to open/disengage
     SetDO doGripperClose, 0;    ! Ensure close signal is off
     WaitTime 0.1;               ! Wait for gripper actuation

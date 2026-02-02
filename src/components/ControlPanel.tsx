@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
@@ -5,6 +6,7 @@ import { Play, Pause, RotateCcw } from "lucide-react";
 import { ColorPicker, LogoColor } from "./ColorPicker";
 import { BinaryMatrixEditor } from "./BinaryMatrixEditor";
 import { RapidCodePreview } from "./RapidCodePreview";
+import { RobotConfigPanel, RobotConfig, defaultRobotConfig } from "./RobotConfigPanel";
 
 interface ControlPanelProps {
   scale: number;
@@ -37,7 +39,7 @@ export const ControlPanel = ({
   pattern,
   onPatternChange,
 }: ControlPanelProps) => {
-  // Export handling is now in RapidCodePreview component
+  const [robotConfig, setRobotConfig] = useState<RobotConfig>(defaultRobotConfig);
 
   return (
     <div className="bg-card border border-border rounded-lg p-6 space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto">
@@ -59,8 +61,11 @@ export const ControlPanel = ({
         </Button>
       </div>
 
+      {/* Robot Configuration */}
+      <RobotConfigPanel config={robotConfig} onConfigChange={setRobotConfig} />
+
       {/* RAPID Code Preview */}
-      <RapidCodePreview pattern={pattern} widthMM={widthMM} color={color} />
+      <RapidCodePreview pattern={pattern} widthMM={widthMM} color={color} robotConfig={robotConfig} />
 
       {/* Logo Width in mm */}
       <div className="space-y-2">

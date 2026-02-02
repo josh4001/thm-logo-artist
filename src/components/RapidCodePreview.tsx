@@ -2,26 +2,28 @@ import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Download, Copy, Check, Code, X } from "lucide-react";
-import { generateRapidCode, downloadRapidCode } from "@/lib/rapidExport";
+import { generateRapidCode, RobotConfig, defaultRobotConfig } from "@/lib/rapidExport";
 import { LogoColor } from "./ColorPicker";
 
 interface RapidCodePreviewProps {
   pattern: number[][];
   widthMM: number;
   color: LogoColor;
+  robotConfig?: RobotConfig;
 }
 
 export const RapidCodePreview = ({
   pattern,
   widthMM,
   color,
+  robotConfig = defaultRobotConfig,
 }: RapidCodePreviewProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const rapidCode = useMemo(() => {
-    return generateRapidCode({ pattern, widthMM, color });
-  }, [pattern, widthMM, color]);
+    return generateRapidCode({ pattern, widthMM, color, robotConfig });
+  }, [pattern, widthMM, color, robotConfig]);
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(rapidCode);
@@ -30,7 +32,15 @@ export const RapidCodePreview = ({
   };
 
   const handleDownload = () => {
-    downloadRapidCode({ pattern, widthMM, color });
+    const blob = new Blob([rapidCode], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `THM_Logo_${widthMM}mm.mod`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   if (!isOpen) {
